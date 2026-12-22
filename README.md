@@ -1,4 +1,4 @@
-# Vesper Defense
+# Car Defense
 
 A 3D tower defense game built with React, TypeScript, and Three.js where waves of procedurally modeled Vesper GT sports cars, buggies, racers, repair vans, and armored trucks race toward your garage. Build and upgrade five distinct turret types across five themed circuits, each with its own road layout, scenery, and live-synthesized Web Audio soundtrack.
 
@@ -7,7 +7,7 @@ A 3D tower defense game built with React, TypeScript, and Three.js where waves o
 ## Screenshots
 
 ### Circuit Select
-![Vesper Defense circuit selection screen](docs/screenshots/level-select.png)
+![Car Defense circuit selection screen](docs/screenshots/level-select.png)
 
 ### Meadow Loop — Active Wave & Turret Inspector
 ![Meadow Loop gameplay showing Rapid and Frost turrets, range indicator, frosted Vesper GTs, and turret inspector](docs/screenshots/meadow-gameplay.png)

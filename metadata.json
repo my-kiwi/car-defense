@@ -1,5 +1,5 @@
 {
-  "name": "Vesper Defense",
+  "name": "Car Defense",
   "description": "A 3D tower defense game where Vesper GT sports cars, buggies, racers, vans and armored trucks race toward your garage. Build and upgrade five kinds of turret across five themed levels with live-synthesized music.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

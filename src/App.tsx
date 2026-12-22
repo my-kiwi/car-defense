@@ -81,7 +81,7 @@ export default function App() {
       {hud.webglError && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-[#0e131b] p-6 text-center text-slate-200">
           <div className="max-w-md rounded-2xl border border-white/15 bg-[#161c28] p-6">
-            <h1 className="font-display text-xl text-white">Vesper Defense</h1>
+            <h1 className="font-display text-xl text-white">Car Defense</h1>
             <p className="mt-3 text-sm text-slate-300">{hud.webglError}</p>
           </div>
         </div>

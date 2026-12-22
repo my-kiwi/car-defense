@@ -15,7 +15,7 @@ export function LevelModal({ hud, onSelectLevel, onReturn }: LevelModalProps) {
       ? 'Victory'
       : hud.mode === 'lost'
         ? 'Garage Breached'
-        : 'Vesper Defense';
+        : 'Car Defense';
 
   return (
     <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/55 p-4">
