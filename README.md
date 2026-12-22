@@ -2,6 +2,8 @@
 
 A 3D tower defense game built with React, TypeScript, and Three.js where waves of procedurally modeled Vesper GT sports cars, buggies, racers, repair vans, and armored trucks race toward your garage. Build and upgrade five distinct turret types across five themed circuits, each with its own road layout, scenery, and live-synthesized Web Audio soundtrack.
 
+**[▶ Play now](https://car-defense.ai.studio/)**
+
 ## Screenshots
 
 ### Circuit Select
