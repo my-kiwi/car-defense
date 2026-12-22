@@ -128,6 +128,8 @@ export interface HudSnapshot {
   selectedTower: SelectedTowerInfo | null;
   musicMuted: boolean;
   sfxMuted: boolean;
+  musicVolume: number;
+  sfxVolume: number;
   notice: string;
   nextWave: NextWavePreview | null;
   totalKills: number;

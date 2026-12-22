@@ -26,6 +26,8 @@ const INITIAL_HUD: HudSnapshot = {
   selectedTower: null,
   musicMuted: false,
   sfxMuted: false,
+  musicVolume: 0.5,
+  sfxVolume: 1,
   notice: '',
   nextWave: { wave: 1, count: 8, hasBoss: false, label: 'Vesper GTs' },
   totalKills: 0,
@@ -95,6 +97,8 @@ export default function App() {
             onCycleSpeed={() => engineRef.current?.cycleSpeed()}
             onToggleMusic={() => engineRef.current?.toggleMusic()}
             onToggleSfx={() => engineRef.current?.toggleSfx()}
+            onMusicVolume={(v) => engineRef.current?.setMusicVolume(v)}
+            onSfxVolume={(v) => engineRef.current?.setSfxVolume(v)}
             onOpenLevels={() => engineRef.current?.openLevelMenu()}
           />
           <BuildDock

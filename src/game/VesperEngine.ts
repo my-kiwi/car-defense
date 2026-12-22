@@ -13,7 +13,7 @@ import {
   WAVE_NEWS,
 } from './constants';
 import { createMaterials, createSharedGeometries, flatMat, type MaterialBank, type SharedGeometries } from './materials';
-import { loadProgress, saveLevelProgress } from './storage';
+import { loadAudioPrefs, loadProgress, saveAudioPrefs, saveLevelProgress } from './storage';
 import { createTurretRig, type TurretRig } from './turrets';
 import type {
   GameMode,
@@ -146,6 +146,8 @@ export class VesperEngine {
   private selectedTower: Tower | null = null;
   private musicMuted = false;
   private sfxMuted = false;
+  private musicVolume = 0.5;
+  private sfxVolume = 1;
   private notice = '';
   private noticeTimer = 0;
   private webglError: string | null = null;
@@ -179,6 +181,16 @@ export class VesperEngine {
   constructor(container: HTMLElement, onHud: (snap: HudSnapshot) => void) {
     this.container = container;
     this.onHud = onHud;
+
+    const audioPrefs = loadAudioPrefs();
+    this.musicMuted = audioPrefs.musicMuted;
+    this.sfxMuted = audioPrefs.sfxMuted;
+    this.musicVolume = audioPrefs.musicVolume;
+    this.sfxVolume = audioPrefs.sfxVolume;
+    this.audio.setMusicVolume(this.musicVolume);
+    this.audio.setSfxVolume(this.sfxVolume);
+    this.audio.setMusicMuted(this.musicMuted);
+    this.audio.setSfxMuted(this.sfxMuted);
 
     this.sun = new THREE.DirectionalLight(0xfff5e0, 1.8);
     this.sun.position.set(14, 24, 16);
@@ -671,15 +683,50 @@ export class VesperEngine {
     this.pushHud(true);
   }
 
+  private persistAudioPrefs(): void {
+    saveAudioPrefs({
+      musicVolume: this.musicVolume,
+      sfxVolume: this.sfxVolume,
+      musicMuted: this.musicMuted,
+      sfxMuted: this.sfxMuted,
+    });
+  }
+
   toggleMusic(): void {
     this.musicMuted = !this.musicMuted;
     this.audio.setMusicMuted(this.musicMuted);
+    this.persistAudioPrefs();
     this.pushHud(true);
   }
 
   toggleSfx(): void {
     this.sfxMuted = !this.sfxMuted;
     this.audio.setSfxMuted(this.sfxMuted);
+    this.persistAudioPrefs();
+    this.pushHud(true);
+  }
+
+  setMusicVolume(volume: number): void {
+    const clamped = Math.min(1, Math.max(0, volume));
+    this.musicVolume = clamped;
+    if (clamped > 0 && this.musicMuted) {
+      this.musicMuted = false;
+      this.audio.setMusicMuted(false);
+    }
+    this.audio.setMusicVolume(clamped);
+    this.persistAudioPrefs();
+    this.pushHud(true);
+  }
+
+  setSfxVolume(volume: number): void {
+    const clamped = Math.min(1, Math.max(0, volume));
+    this.sfxVolume = clamped;
+    if (clamped > 0 && this.sfxMuted) {
+      this.sfxMuted = false;
+      this.audio.setSfxMuted(false);
+    }
+    this.audio.setSfxVolume(clamped);
+    this.persistAudioPrefs();
     this.pushHud(true);
   }
 
@@ -1168,6 +1215,8 @@ export class VesperEngine {
       selectedTower: this.getSelectedTowerInfo(),
       musicMuted: this.musicMuted,
       sfxMuted: this.sfxMuted,
+      musicVolume: this.musicVolume,
+      sfxVolume: this.sfxVolume,
       notice: this.notice,
       nextWave: nextPreview,
       totalKills: this.totalKills,

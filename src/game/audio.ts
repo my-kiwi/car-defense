@@ -1,6 +1,9 @@
 import { SONGS } from './constants';
 import type { SongDef, TurretId } from './types';
 
+const MAX_MUSIC_GAIN = 0.55;
+const MAX_SFX_GAIN = 0.45;
+
 export class GameAudio {
   private ac: AudioContext | null = null;
   private musicOut: GainNode | null = null;
@@ -15,7 +18,17 @@ export class GameAudio {
   private isActiveWave = false;
   private musicMuted = false;
   private sfxMuted = false;
+  private musicVolume = 0.5;
+  private sfxVolume = 1;
   private lastShotSfx = new Map<string, number>();
+
+  private effectiveMusicGain(): number {
+    return this.musicMuted ? 0 : this.musicVolume * MAX_MUSIC_GAIN;
+  }
+
+  private effectiveSfxGain(): number {
+    return this.sfxMuted ? 0 : this.sfxVolume * MAX_SFX_GAIN;
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -36,11 +49,11 @@ export class GameAudio {
     comp.connect(ac.destination);
 
     this.musicOut = ac.createGain();
-    this.musicOut.gain.value = this.musicMuted ? 0 : 0.55;
+    this.musicOut.gain.value = this.effectiveMusicGain();
     this.musicOut.connect(comp);
 
     this.sfxOut = ac.createGain();
-    this.sfxOut.gain.value = this.sfxMuted ? 0 : 0.45;
+    this.sfxOut.gain.value = this.effectiveSfxGain();
     this.sfxOut.connect(comp);
 
     this.echo = ac.createDelay(1);
@@ -182,12 +195,22 @@ export class GameAudio {
 
   setMusicMuted(muted: boolean): void {
     this.musicMuted = muted;
-    if (this.musicOut) this.musicOut.gain.value = muted ? 0 : 0.55;
+    if (this.musicOut) this.musicOut.gain.value = this.effectiveMusicGain();
   }
 
   setSfxMuted(muted: boolean): void {
     this.sfxMuted = muted;
-    if (this.sfxOut) this.sfxOut.gain.value = muted ? 0 : 0.45;
+    if (this.sfxOut) this.sfxOut.gain.value = this.effectiveSfxGain();
+  }
+
+  setMusicVolume(volume: number): void {
+    this.musicVolume = Math.min(1, Math.max(0, volume));
+    if (this.musicOut) this.musicOut.gain.value = this.effectiveMusicGain();
+  }
+
+  setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.min(1, Math.max(0, volume));
+    if (this.sfxOut) this.sfxOut.gain.value = this.effectiveSfxGain();
   }
 
   setPaused(paused: boolean): void {
