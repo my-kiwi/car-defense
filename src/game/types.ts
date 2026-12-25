@@ -4,7 +4,7 @@ export type VehicleShape = 'gt' | 'buggy' | 'racer' | 'van' | 'truck';
 
 export type TurretId = 'rapid' | 'frost' | 'cannon' | 'tesla' | 'laser';
 
-export type GameMode = 'menu' | 'playing' | 'won' | 'lost';
+export type GameMode = 'start' | 'menu' | 'playing' | 'won' | 'lost';
 
 export interface LevelDef {
   id: number;
@@ -111,6 +111,8 @@ export interface NextWavePreview {
 export interface HudSnapshot {
   mode: GameMode;
   canReturn: boolean;
+  returnTarget: 'start' | 'playing';
+  allUnlocked: boolean;
   resultText: string;
   levelIndex: number;
   levelName: string;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { LevelDef, SongDef, TurretDef, VehicleKind } from './types';
+import type { LevelDef, LevelProgressMap, SongDef, TurretDef, VehicleKind } from './types';
 
 export const COLS = 15;
 export const ROWS = 9;
@@ -135,6 +135,22 @@ export const LEVELS: LevelDef[] = [
     accent: '#ff4fa3',
   },
 ];
+
+export function isLevelUnlocked(index: number, progress: LevelProgressMap, allUnlocked: boolean): boolean {
+  if (index <= 0) return true;
+  if (allUnlocked) return true;
+  const prev = LEVELS[index - 1];
+  return Boolean(prev && progress[prev.id]?.won);
+}
+
+export function getContinueLevelIndex(progress: LevelProgressMap, allUnlocked: boolean): number {
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (isLevelUnlocked(i, progress, allUnlocked) && !progress[LEVELS[i].id]?.won) {
+      return i;
+    }
+  }
+  return 0;
+}
 
 export const TURRET_TYPES: TurretDef[] = [
   {

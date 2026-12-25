@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { BuildDock } from './components/BuildDock';
 import { LevelModal } from './components/LevelModal';
+import { StartScreen } from './components/StartScreen';
 import { TopHud } from './components/TopHud';
 import { LEVELS } from './game/constants';
 import type { HudSnapshot } from './game/types';
 import { VesperEngine } from './game/VesperEngine';
 
+const ALL_UNLOCKED_INITIAL =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).has('test');
+
 const INITIAL_HUD: HudSnapshot = {
-  mode: 'menu',
+  mode: 'start',
   canReturn: false,
+  returnTarget: 'start',
+  allUnlocked: ALL_UNLOCKED_INITIAL,
   resultText: 'Pick a circuit to defend your garage.',
   levelIndex: 0,
   levelName: LEVELS[0].name,
@@ -58,6 +65,19 @@ export default function App() {
       const engine = engineRef.current;
       if (!engine) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (hud.mode === 'start') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          engine.startGame();
+        }
+        return;
+      }
+      if (hud.mode !== 'playing') {
+        if (e.key === 'Escape' && hud.canReturn) {
+          engine.returnToGame();
+        }
+        return;
+      }
       if (e.key >= '1' && e.key <= '5') {
         engine.selectBuildType(Number(e.key) - 1);
       } else if (e.key === ' ') {
@@ -73,7 +93,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [hud.mode, hud.canReturn]);
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#0e131b]">
@@ -87,6 +107,14 @@ export default function App() {
             <p className="mt-3 text-sm text-slate-300">{hud.webglError}</p>
           </div>
         </div>
+      )}
+
+      {!hud.webglError && hud.mode === 'start' && (
+        <StartScreen
+          hud={hud}
+          onPlay={() => engineRef.current?.startGame()}
+          onOpenLevels={() => engineRef.current?.openLevelMenu()}
+        />
       )}
 
       {!hud.webglError && hud.mode === 'playing' && (
@@ -115,11 +143,12 @@ export default function App() {
         </>
       )}
 
-      {!hud.webglError && hud.mode !== 'playing' && (
+      {!hud.webglError && (hud.mode === 'menu' || hud.mode === 'won' || hud.mode === 'lost') && (
         <LevelModal
           hud={hud}
           onSelectLevel={(i) => engineRef.current?.loadLevel(i, true)}
           onReturn={() => engineRef.current?.returnToGame()}
+          onGoStart={() => engineRef.current?.openStartScreen()}
         />
       )}
     </div>

@@ -1,5 +1,6 @@
 import { ArrowUp, Trash2, X } from 'lucide-react';
 import type { SelectedTowerInfo, TargetMode } from '../game/types';
+import { TurretIcon } from './TurretIcon';
 
 interface TowerInspectorProps {
   tower: SelectedTowerInfo;
@@ -27,13 +28,9 @@ export function TowerInspector({
   const canUpgrade = tower.upgradeCost !== null && cash >= tower.upgradeCost;
 
   return (
-    <div className="pointer-events-auto mx-auto flex w-full max-w-[min(860px,94vw)] flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/15 bg-[#141a26]/95 px-3.5 py-2.5 text-xs text-slate-100 shadow-xl">
-      <div className="flex items-center gap-3">
-        <span
-          className="h-3.5 w-3.5 shrink-0 rounded-sm border border-white/30"
-          style={{ backgroundColor: tower.color }}
-          aria-hidden="true"
-        />
+    <div className="pointer-events-auto mx-auto flex w-full max-w-[min(820px,calc(100vw-1rem))] flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#141a26]/95 px-3 py-1.5 text-xs text-slate-100 shadow-xl">
+      <div className="flex items-center gap-2.5">
+        <TurretIcon id={tower.id} color={tower.color} size="sm" />
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <span className="font-display text-xs text-white">{tower.name}</span>

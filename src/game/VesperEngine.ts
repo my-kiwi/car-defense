@@ -5,7 +5,9 @@ import {
   buildWaveQueue,
   COLS,
   describeWave,
+  getContinueLevelIndex,
   gridToWorld,
+  isLevelUnlocked,
   LEVELS,
   ROWS,
   TURRET_TYPES,
@@ -127,8 +129,10 @@ export class VesperEngine {
   private disposed = false;
 
   // Game state
-  private mode: GameMode = 'menu';
+  private mode: GameMode = 'start';
   private canReturn = false;
+  private returnTarget: 'start' | 'playing' = 'start';
+  private allUnlocked = false;
   private resultText = '';
   private levelIndex = 0;
   private cash = 240;
@@ -181,6 +185,9 @@ export class VesperEngine {
   constructor(container: HTMLElement, onHud: (snap: HudSnapshot) => void) {
     this.container = container;
     this.onHud = onHud;
+    this.allUnlocked =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).has('test');
 
     const audioPrefs = loadAudioPrefs();
     this.musicMuted = audioPrefs.musicMuted;
@@ -287,9 +294,11 @@ export class VesperEngine {
       document.addEventListener('visibilitychange', this.handleVisibilityBound);
 
       this.resize();
-      this.loadLevel(0, false);
-      this.mode = 'menu';
+      const initialLevel = getContinueLevelIndex(this.progress, this.allUnlocked);
+      this.loadLevel(initialLevel, false);
+      this.mode = 'start';
       this.canReturn = false;
+      this.returnTarget = 'start';
       this.resultText = 'Pick a circuit to defend your garage.';
       this.pushHud(true);
 
@@ -351,6 +360,8 @@ export class VesperEngine {
   }
 
   loadLevel(index: number, startMusic = true): void {
+    if (index < 0 || index >= LEVELS.length) return;
+    if (startMusic && !isLevelUnlocked(index, this.progress, this.allUnlocked)) return;
     this.levelIndex = index;
     const L = LEVELS[index];
 
@@ -730,16 +741,39 @@ export class VesperEngine {
     this.pushHud(true);
   }
 
+  startGame(): void {
+    const target = getContinueLevelIndex(this.progress, this.allUnlocked);
+    this.loadLevel(target, true);
+  }
+
   openLevelMenu(): void {
-    this.canReturn = this.mode === 'playing';
+    if (this.mode === 'playing') {
+      this.canReturn = true;
+      this.returnTarget = 'playing';
+      this.resultText = 'Choose an unlocked circuit to restart, or return to battle.';
+    } else if (this.mode === 'start') {
+      this.canReturn = true;
+      this.returnTarget = 'start';
+      this.resultText = this.allUnlocked
+        ? 'All circuits unlocked (test mode).'
+        : 'Clear a circuit to unlock the next one.';
+    } else {
+      this.canReturn = false;
+    }
     this.mode = 'menu';
-    this.resultText = this.canReturn ? 'Choose a circuit to restart, or return to battle.' : 'Pick a circuit to defend your garage.';
+    this.pushHud(true);
+  }
+
+  openStartScreen(): void {
+    this.canReturn = false;
+    this.returnTarget = 'start';
+    this.mode = 'start';
     this.pushHud(true);
   }
 
   returnToGame(): void {
     if (!this.canReturn) return;
-    this.mode = 'playing';
+    this.mode = this.returnTarget;
     this.pushHud(true);
   }
 
@@ -1123,8 +1157,8 @@ export class VesperEngine {
       this.world.snow.position.y = -((elapsed * 1.5) % 10);
     }
 
-    // Subtle camera breathing in menu + impact shake during play
-    if (this.mode === 'menu') {
+    // Subtle camera breathing on start/menu + impact shake during play
+    if (this.mode === 'start' || this.mode === 'menu') {
       this.cam.position.set(
         this.baseCamPos.x + Math.sin(elapsed * 0.25) * 2.2,
         this.baseCamPos.y,
@@ -1198,6 +1232,8 @@ export class VesperEngine {
     this.onHud({
       mode: this.mode,
       canReturn: this.canReturn,
+      returnTarget: this.returnTarget,
+      allUnlocked: this.allUnlocked,
       resultText: this.resultText,
       levelIndex: this.levelIndex,
       levelName: L.name,
